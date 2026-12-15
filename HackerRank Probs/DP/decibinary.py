@@ -14,41 +14,60 @@ import sys
 #
 
 # only run once: 
-MAX_V = 300
+# MAX_V = 300
 MAX_D = 20
+MAX_V = 300000
+# MAX_D = 25
+
+# dp = [[0] * (MAX_V + 1) for _ in range(MAX_D + 1)]
+# dp[0][0] = 1 # # 0 digits can only form value 0 (1 empty way)
+# # dp[d][v]: number of ways to form decibinary value v using d positions
+
+# for d in range(1, MAX_D + 1):
+#     # weight of the newly added (d - 1)-th digit: 2^(d - 1)
+#     weight = 1 << (d - 1) 
+    
+#     for v in range(MAX_V + 1): 
+#         total = 0
+#         for dig in range(10): # placing all possible digits at d - 1
+#             prev_v = v - dig * weight
+#             if prev_v < 0:
+#                 break # larger digits only make prev_v more negative
+#             total += dp[d - 1][prev_v]
+#         dp[d][v] = total
+
+# val_count = [0] * (MAX_V + 1) # tot num of valid decibinary numbers evaluating to [v]
+# val_count[0] = 1
+# for v in range(1, MAX_V + 1):
+#     cnt = 0
+    
+#     # valid num of "length" digits must start w/ non-zero digit
+#     # then the rest need to sum to v - lead * 2^(length - 1)
+#     for length in range(1, MAX_D + 1):
+#         weight = 1 << (length - 1)
+#         for lead in range(1, 10):
+#             rem = v - lead * weight
+#             if rem < 0:
+#                 break
+#             cnt += dp[length - 1][rem]
+#     val_count[v] = cnt
 
 dp = [[0] * (MAX_V + 1) for _ in range(MAX_D + 1)]
-dp[0][0] = 1 # # 0 digits can only form value 0 (1 empty way)
-# dp[d][v]: number of ways to form decibinary value v using d positions
+dp[0][0] = 1
 
 for d in range(1, MAX_D + 1):
-    # weight of the newly added (d - 1)-th digit: 2^(d - 1)
-    weight = 1 << (d - 1) 
-    
-    for v in range(MAX_V + 1): 
-        total = 0
-        for dig in range(10): # placing all possible digits at d - 1
-            prev_v = v - dig * weight
-            if prev_v < 0:
-                break # larger digits only make prev_v more negative
-            total += dp[d - 1][prev_v]
-        dp[d][v] = total
+    w = 1 << (d - 1)
+    prev, cur = dp[d - 1], dp[d]
+    for v in range(MAX_V + 1):
+        t = prev[v]
+        if v >= w:
+            t += cur[v - w]
+        if v >= 10 * w:
+            t -= prev[v - 10 * w]
+        cur[v] = t
 
-val_count = [0] * (MAX_V + 1) # tot num of valid decibinary numbers evaluating to [v]
-val_count[0] = 1
-for v in range(1, MAX_V + 1):
-    cnt = 0
-    
-    # valid num of "length" digits must start w/ non-zero digit
-    # then the rest need to sum to v - lead * 2^(length - 1)
-    for length in range(1, MAX_D + 1):
-        weight = 1 << (length - 1)
-        for lead in range(1, 10):
-            rem = v - lead * weight
-            if rem < 0:
-                break
-            cnt += dp[length - 1][rem]
-    val_count[v] = cnt
+val_count = dp[MAX_D]
+# skip val_count loop, dp[MAX_D][v] counts each decibinary number once (padded with leading zeros) so val_count[v] = dp[MAX_D][v]
 
 pref = [0] * (MAX_V + 1) # cumulative count of decibinary numbers w/ evaluated value <= v, binary search
 pref[0] = val_count[0]
